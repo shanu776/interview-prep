@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="carbon">
+  <title>Spring Boot 3.x Technical Interview Study Guide &amp; Reference Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="Spring_Boot_Interview_Study_Site.css">
+</head>
+<body>
+
+  <div class="page-grid">
+    <!-- Quick Sidebar Navigation -->
+    <aside class="sidebar" aria-label="Section navigation">
+      <div class="sidebar-brand">
+        <span class="label-mono">Reference · Spring Boot 3.x</span>
+        <div class="sidebar-title">Interview Study Guide</div>
+      </div>
+
+      <div class="sidebar-progress">
+        <div class="label-mono">Mastery Progress</div>
+        <div id="sidebar-progress-text" style="font-size: 0.875rem; font-weight: 600; margin-top: 2px;">0 of 30 Q&amp;As mastered</div>
+        <div class="progress-bar-track" aria-hidden="true">
+          <div id="sidebar-progress-fill" class="progress-bar-fill"></div>
+        </div>
+      </div>
+
+      <nav aria-label="Study Guide Sections">
+        <ul class="nav-list" id="sidebar-nav-list">
+          <!-- Populated dynamically -->
+        </ul>
+      </nav>
+
+      <div class="sidebar-actions">
+        <button type="button" class="btn btn-primary btn-sm" onclick="toggleDrillPanel()">
+          <span>Interview Drill Mode</span>
+          <span aria-hidden="true">→</span>
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="exportStudyNotes()">
+          <span>Export Study Sheet</span>
+          <span aria-hidden="true">↓</span>
+        </button>
+        <button type="button" class="btn btn-danger-ghost btn-sm" id="reset-progress-btn" onclick="handleResetProgress(this)">
+          <span>Reset Progress</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Dashboard Column -->
+    <main class="main-col">
+      <!-- Mobile Quick Navigation -->
+      <div class="mobile-nav-bar">
+        <div class="field-group">
+          <label for="mobile-section-jump" class="field-label">Jump to Section</label>
+          <select id="mobile-section-jump" class="carbon-select" onchange="jumpToSection(this.value)">
+            <!-- Populated dynamically -->
+          </select>
+        </div>
+      </div>
+
+      <!-- Page Header -->
+      <header class="page-header">
+        <span class="label-mono">Spring Framework 6 · Spring Boot 3.x · Java 21 LTS</span>
+        <h1 class="headline-split">Spring Boot <strong>Technical Interview Study Guide</strong> &amp; Reference</h1>
+        <p class="page-lede">
+          Architectural breakdowns, idiomatic code patterns, and interviewer follow-up traps across all nine Spring Boot domains, paired with the Core Java Refresher Checklist and persisted readiness tracking.
+        </p>
+
+        <div class="notice-strip" role="note">
+          <p>
+            <strong>Source &amp; Scope Note:</strong> The attached notebook excerpt provided the <em>Java Refresher Checklist</em> (integrated in Section 00 and cross-referenced below). The nine Spring Boot 3.x sections synthesize standard Spring Framework 6 &amp; Spring Boot interview architecture.
+          </p>
+        </div>
+      </header>
+
+      <!-- Top-Line KPI Strip -->
+      <section aria-label="Study readiness metrics" class="kpi-grid">
+        <div class="kpi-tile key-tile">
+          <span class="label-mono">Mastered Q&amp;As</span>
+          <div class="kpi-value" id="kpi-mastered">0 / 30</div>
+          <span class="kpi-sub" id="kpi-mastered-pct">0% readiness</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="label-mono">Flagged For Review</span>
+          <div class="kpi-value" id="kpi-review">0</div>
+          <span class="kpi-sub"><button type="button" class="btn-ghost" style="padding:0; min-height:24px; font-size:0.8125rem;" onclick="filterByStatus('review')">Filter flagged items →</button></span>
+        </div>
+        <div class="kpi-tile">
+          <span class="label-mono">Java Checklist</span>
+          <div class="kpi-value" id="kpi-java-done">0 / 25</div>
+          <span class="kpi-sub">Source prerequisite topics</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="label-mono">Active View</span>
+          <div class="kpi-value" id="kpi-visible-count">30</div>
+          <span class="kpi-sub" id="kpi-active-filter-label">All 9 Spring Boot domains</span>
+        </div>
+      </section>
+
+      <!-- Filter & Search Toolbar -->
+      <section aria-label="Filter and search controls" class="toolbar">
+        <div class="field-group">
+          <label for="search-input" class="field-label">Search Questions, Annotations, or Classes</label>
+          <input type="text" id="search-input" class="carbon-input" placeholder="e.g. @Transactional, N+1, ProblemDetail, JWT..." oninput="applyFilters()">
+        </div>
+
+        <div class="field-group">
+          <label for="difficulty-select" class="field-label">Difficulty Level</label>
+          <select id="difficulty-select" class="carbon-select" onchange="applyFilters()">
+            <option value="all">All Levels</option>
+            <option value="CORE">Core</option>
+            <option value="SENIOR">Senior</option>
+            <option value="ARCHITECT">Architect</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="status-select" class="field-label">Study Status</label>
+          <select id="status-select" class="carbon-select" onchange="applyFilters()">
+            <option value="all">All Statuses</option>
+            <option value="unreviewed">Unreviewed</option>
+            <option value="review">Needs Review</option>
+            <option value="mastered">Mastered</option>
+          </select>
+        </div>
+
+        <div style="display:flex; gap: var(--space-sm); flex-wrap: wrap;">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="expandAllVisible(true)">Expand All</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="expandAllVisible(false)">Collapse All</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="clearFilters()">Clear</button>
+        </div>
+      </section>
+
+      <!-- Interactive Mock Interview Drill Panel -->
+      <section id="drill-panel" class="drill-panel" aria-label="Interactive Interview Drill">
+        <div class="drill-header">
+          <div>
+            <span class="label-mono">Active Recall · Flashcard Drill</span>
+            <h2 class="headline-split" style="font-size: var(--headline-size);">Mock <strong>Interview Question Drill</strong></h2>
+          </div>
+          <div style="display:flex; gap: var(--space-sm); flex-wrap: wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="nextDrillQuestion('review')">Prioritize Flagged</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="nextDrillQuestion('all')">Next Random Question →</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="toggleDrillPanel()">Close</button>
+          </div>
+        </div>
+        <div id="drill-card-body" class="drill-card">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+
+      <!-- Empty Filter State -->
+      <div id="empty-filter-state" class="empty-state" role="status">
+        <strong>No Spring Boot questions match the current filter.</strong>
+        <p style="margin:0; color: var(--on-surface-variant);">Try clearing your search term or switching difficulty and status filters back to All.</p>
+        <div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="clearFilters()">Reset Filters</button>
+        </div>
+      </div>
+
+      <!-- Dynamic Sections Container -->
+      <div id="sections-container" style="display: flex; flex-direction: column; gap: var(--space-xl);">
+        <!-- 9 Spring Boot Sections rendered here -->
+      </div>
+
+      <!-- Section 00: Java Refresher Checklist (From Source Material) -->
+      <section id="sec-java-checklist" class="study-section" aria-labelledby="heading-java-checklist">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">
+              <span class="label-mono">Section 00 · Source Context Companion</span>
+              <span class="tag tag-blue">Java Refresher Checklist</span>
+            </div>
+            <h2 id="heading-java-checklist" class="headline-split">Core Java <strong>Prerequisites &amp; Refresher Checklist</strong></h2>
+          </div>
+        </div>
+        <p class="section-summary">
+          Every topic from the attached <em>Java Refresher Checklist</em> source, mapped directly to how interviewers test these fundamentals inside Spring Boot applications. Check items off as you review them, or add your own custom questions below.
+        </p>
+
+        <div id="java-checklist-grid" class="checklist-grid">
+          <!-- Populated dynamically from source checklist items -->
+        </div>
+
+        <div class="checklist-card" style="border-left: var(--indicator);">
+          <div class="checklist-card-head">
+            <h3>8. Custom Topics &amp; New Notes</h3>
+            <span class="label-mono" id="custom-topic-count">0 saved</span>
+          </div>
+          <form class="custom-topic-form" onsubmit="addCustomTopic(event)">
+            <div class="field-group">
+              <label for="custom-topic-input" class="field-label">Add your own interview question or study note</label>
+              <input type="text" id="custom-topic-input" class="carbon-input" placeholder="e.g. How does Spring Batch handle chunk-oriented processing?">
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Add Topic</button>
+          </form>
+          <div id="custom-topic-msg" style="font-size: 0.8125rem; color: var(--error); display: none;"></div>
+          <div id="custom-topics-list" style="display:flex; flex-direction:column; gap: var(--space-xs);">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </section>
+
+      <footer class="page-footer">
+        <div>
+          <strong>Sources &amp; Grounding:</strong> Core Java prerequisites from the provided <em>Java Refresher Checklist</em> excerpt; Spring Boot 3.x / Spring Framework 6 architecture synthesized from standard Spring reference conventions.
+        </div>
+        <div class="label-mono">State persisted via Notebook App API</div>
+      </footer>
+    </main>
+  </div>
+
+  <api-shim></api-shim>
+
+    <script src="Spring_Boot_Interview_Study_Site.js" defer></script>
+</body>
+</html>

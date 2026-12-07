@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="carbon">
+  <title>Java Refresher &amp; Interview Practice Workbench</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="Java_Refresher___Interview_Study_Site.css">
+</head>
+<body>
+  <div class="page-grid">
+    <!-- Left Sidebar Navigation Index -->
+    <aside class="sidebar" aria-label="Section Navigation Index">
+      <div class="brand-block">
+        <span class="mono-label">Java SE 8 — 21+ &amp; Enterprise</span>
+        <div class="brand-title">Java <strong>Refresher</strong> &amp; Interview Workbench</div>
+      </div>
+
+      <div class="kpi-strip" aria-label="Study progress summary">
+        <div class="kpi-tile">
+          <span class="mono-label">Reviewed</span>
+          <div class="kpi-value" id="kpi-reviewed">0/34</div>
+        </div>
+        <div class="kpi-tile kpi-tile--secondary">
+          <span class="mono-label">Drills</span>
+          <div class="kpi-value" id="kpi-drills">0/9</div>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label class="field-label" for="global-search">Search Topics &amp; APIs</label>
+        <div class="search-row">
+          <input type="search" id="global-search" class="carbon-input" placeholder="e.g. HashMap, ZGC, PECS, Outbox…" oninput="onSearchInput(this.value)">
+          <button type="button" class="btn btn--ghost btn--sm" id="clear-search-btn" onclick="clearSearch()" hidden>Clear</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <span class="field-label">Filter Status</span>
+        <div class="filter-chips" role="group" aria-label="Filter topics by study status">
+          <button type="button" class="chip-btn" id="filter-all" aria-pressed="true" onclick="setFilterMode('all')">All</button>
+          <button type="button" class="chip-btn" id="filter-review" aria-pressed="false" onclick="setFilterMode('review')">Needs Review</button>
+          <button type="button" class="chip-btn" id="filter-mastered" aria-pressed="false" onclick="setFilterMode('mastered')">Mastered</button>
+        </div>
+      </div>
+
+      <nav class="side-nav" id="side-nav-list" aria-label="Java curriculum sections"></nav>
+
+      <div class="sidebar-tools">
+        <button type="button" class="btn btn--secondary btn--sm" id="sidebar-practice-btn" onclick="togglePracticeMode()">
+          <span>Practice Mode: <strong id="practice-label-side">Off</strong></span>
+          <span class="mono-label">Recall</span>
+        </button>
+        <button type="button" class="btn btn--ghost btn--sm" onclick="exportStudySheet()">
+          <span>Export Study Notes (.txt)</span>
+          <span class="mono-label">TXT</span>
+        </button>
+        <button type="button" class="btn btn--danger-ghost btn--sm" id="reset-progress-btn" onclick="handleResetProgress(this)">
+          <span>Reset All Progress</span>
+        </button>
+        <div class="inline-status-msg" id="sidebar-status" aria-live="polite"></div>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div>
+      <!-- Mobile Section Switcher & Quick Controls -->
+      <div class="mobile-bar">
+        <div class="mobile-bar-top">
+          <div>
+            <span class="mono-label">Java Refresher Workbench</span>
+            <strong id="mobile-kpi-summary">0/34 Reviewed · 0/9 Drills</strong>
+          </div>
+          <button type="button" class="btn btn--secondary btn--sm" onclick="togglePracticeMode()">
+            Practice: <span id="practice-label-mobile">Off</span>
+          </button>
+        </div>
+        <div class="control-group">
+          <label class="field-label" for="mobile-section-select">Jump to Section (1–9)</label>
+          <select id="mobile-section-select" class="mobile-select" onchange="selectSection(this.value)"></select>
+        </div>
+        <div class="control-group">
+          <label class="field-label" for="mobile-search">Search Topics</label>
+          <input type="search" id="mobile-search" class="carbon-input" placeholder="Search concepts, keywords, APIs…" oninput="onSearchInput(this.value)">
+        </div>
+      </div>
+
+      <main class="workspace" id="main-workspace" tabindex="-1">
+        <!-- Rendered dynamically by app script -->
+      </main>
+    </div>
+  </div>
+
+  <api-shim></api-shim>
+    <script src="Java_Refresher___Interview_Study_Site.js" defer></script>
+</body>
+</html>
