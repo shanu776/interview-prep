@@ -1021,6 +1021,29 @@
       color: var(--error);
     }
 
+    /* Embedded animated Java memory reel */
+    .memory-reel-frame-wrap {
+      width: 100%;
+      max-width: 560px;
+      margin-inline: auto;
+      padding: var(--space-sm);
+      border: var(--rule);
+      background: var(--surface-container);
+    }
+
+    .memory-reel-frame {
+      width: 100%;
+      height: 680px;
+      display: block;
+      border: 0;
+      background: var(--on-surface);
+    }
+
+    @media (max-width: 620px) {
+      .memory-reel-frame-wrap { padding: 0; }
+      .memory-reel-frame { height: 620px; }
+    }
+
     /* Responsive Breakpoints */
     @media (max-width: 920px) {
       .page-grid {

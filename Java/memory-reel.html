@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Java Heap Memory Reel</title>
+  <style>
+    :root { --ink:#161616; --blue:#0f62fe; --purple:#6929c4; --green:#198038; --red:#da1e28; }
+    * { box-sizing:border-box; }
+    body { margin:0; height:100vh; min-height:680px; display:grid; place-items:center; overflow:hidden; background:#161616; color:#fff; font-family:Arial,sans-serif; }
+    .reel { width:100%; height:100%; position:relative; background:linear-gradient(180deg,#1d1d1d,#161616); }
+    .visual-title { height:52px; display:flex; align-items:center; justify-content:space-between; padding:0 18px; border-bottom:1px solid #393939; color:#c6c6c6; font-size:11px; letter-spacing:.08em; }
+    .live { color:#78a9ff; }
+    .heap { position:absolute; left:18px; right:18px; top:70px; bottom:132px; display:grid; grid-template-columns:62% 38%; border:1px solid #525252; border-radius:14px; overflow:hidden; }
+    .young { display:grid; grid-template-rows:58% 42%; border-right:1px solid #525252; }
+    .eden { border-bottom:1px solid #525252; }
+    .survivors { display:grid; grid-template-columns:1fr 1fr; }
+    .s0 { border-right:1px solid #525252; }
+    .zone { padding:10px; min-width:0; }
+    .zone-label { display:block; margin-bottom:9px; color:#c6c6c6; font-size:10px; letter-spacing:.08em; }
+    .objects { display:flex; flex-wrap:wrap; align-content:flex-start; gap:5px; }
+    .object { width:25px; height:25px; display:grid; place-items:center; border:2px solid #78a9ff; border-radius:50%; background:#d0e2ff; color:#161616; font-size:9px; font-weight:800; opacity:0; transform:translateY(-10px) scale(.6); transition:all .45s ease; }
+    .object.show { opacity:1; transform:none; }
+    .object.survivor { border-color:#be95ff; background:#e8daff; }
+    .object.oldobj { border-color:#42be65; background:#defbe6; }
+    .object.dead { transform:scale(.05); opacity:0; }
+    .progress { position:absolute; left:18px; right:18px; bottom:112px; height:3px; background:#525252; }
+    .progress div { width:0; height:100%; background:#78a9ff; transition:width .5s ease; }
+    .event-card { position:absolute; left:18px; right:18px; bottom:30px; min-height:68px; display:flex; align-items:flex-start; gap:10px; padding:10px 12px; border-radius:10px; background:rgba(255,255,255,.12); backdrop-filter:blur(8px); }
+    .event-dot { width:9px; height:9px; flex:0 0 auto; border-radius:50%; background:#78a9ff; box-shadow:0 0 14px #78a9ff; }
+    .event-card strong { display:block; margin-bottom:3px; font-size:14px; }
+    .event-card span { color:#e0e0e0; font-size:12px; line-height:1.35; }
+    .controls { position:absolute; left:18px; right:18px; bottom:8px; height:16px; display:flex; justify-content:flex-end; gap:7px; }
+    .controls button { width:28px; height:28px; margin-top:-30px; border:1px solid #525252; border-radius:50%; background:#393939; color:#fff; cursor:pointer; font-size:13px; }
+  </style>
+</head>
+<body>
+  <section class="reel" aria-label="Animated Java heap memory simulator">
+    <div class="visual-title"><span>JVM HEAP</span><span class="live">● LIVE</span></div>
+    <div class="heap">
+      <div class="young">
+        <div class="eden zone"><span class="zone-label">EDEN</span><div class="objects" id="eden"></div></div>
+        <div class="survivors">
+          <div class="s0 zone"><span class="zone-label">S0</span><div class="objects" id="s0"></div></div>
+          <div class="zone"><span class="zone-label">S1</span><div class="objects" id="s1"></div></div>
+        </div>
+      </div>
+      <div class="zone old"><span class="zone-label">OLD GEN</span><div class="objects" id="old"></div></div>
+    </div>
+    <div class="progress"><div id="progress"></div></div>
+    <div class="event-card"><div class="event-dot"></div><div><strong id="eventTitle">Ready</strong><span id="eventText">Press Play to see how an object moves through the Java heap.</span></div></div>
+    <div class="controls">
+      <button id="play" title="Play" aria-label="Play story">▶</button>
+      <button id="step" title="Next step" aria-label="Next step">›</button>
+      <button id="reset" title="Reset" aria-label="Reset">↻</button>
+    </div>
+  </section>
+  <script>
+    const $ = id => document.getElementById(id);
+    let timer=null, stage=0, eden=[], s0=[], s1=[], old=[];
+
+    function draw(container, objects, cls='') {
+      container.innerHTML = objects.map(n => `<span class="object show ${cls}">${n}</span>`).join('');
+    }
+
+    function render() {
+      draw($('eden'), eden);
+      draw($('s0'), s0, 'survivor');
+      draw($('s1'), s1, 'survivor');
+      draw($('old'), old, 'oldobj');
+    }
+
+    function copy(title, text, progress) {
+      $('eventTitle').textContent = title;
+      $('eventText').textContent = text;
+      $('progress').style.width = progress + '%';
+    }
+
+    function nextStep() {
+      stage++;
+      if (stage === 1) {
+        eden=[1,2,3,4,5,6,7,8]; render(); copy('Objects allocated','New objects are first placed in Eden. Eden is the fast Young Generation area where most objects are created.',20);
+      } else if (stage === 2) {
+        document.querySelectorAll('#eden .object').forEach((el,index) => {
+          if (index >= 5) setTimeout(() => el.classList.add('dead'), 50);
+        });
+        copy('Minor GC begins','Garbage Collection scans Eden, keeps reachable objects, and marks unreachable objects for reclamation.',40);
+      } else if (stage === 3) {
+        eden=[]; s1=[1,2,3,4,5]; render(); copy('Survivors copied','Reachable objects move from Eden into Survivor Space S1. Eden is cleared for future allocations.',60);
+      } else if (stage === 4) {
+        s0=s1; s1=[]; render(); copy('Survivors age','Long-lived survivors move from S1 to S0. Their age increases after each successful Minor GC.',80);
+      } else if (stage === 5) {
+        old=[...old,...s0]; s0=[]; render(); copy('Promotion to Old Gen','After repeated survivals, objects reach the tenuring threshold and are promoted to Old Generation.',100);
+      } else {
+        reset();
+      }
+    }
+
+    function reset() {
+      clearInterval(timer); timer=null; stage=0; eden=[]; s0=[]; s1=[]; old=[];
+      render(); copy('Ready','Press Play to see how an object moves through the Java heap.',0); $('play').textContent='▶';
+    }
+
+    function play() {
+      if (timer) { clearInterval(timer); timer=null; $('play').textContent='▶'; return; }
+      reset(); $('play').textContent='Ⅱ';
+      timer=setInterval(() => { nextStep(); if (stage>=5) { clearInterval(timer); timer=null; $('play').textContent='↻'; } },1700);
+    }
+
+    $('play').onclick=play;
+    $('step').onclick=nextStep;
+    $('reset').onclick=reset;
+    reset();
+  </script>
+</body>
+</html>
