@@ -595,7 +595,7 @@ public void recordHit() { requestCount.increment(); }`
             CompletableFuture.supplyAsync(() -> orderClient.latest(user.id()), ioPool)
                 .thenCombine(
                     CompletableFuture.supplyAsync(() -> promoClient.active(user.tier()), ioPool),
-                    (order, promo) -> new OrderSummary(user, order, promo)))
+                    (order, promo) => new OrderSummary(user, order, promo)))
         .orTimeout(2, TimeUnit.SECONDS)
         .exceptionally(ex -> OrderSummary.fallback(userId, ex));`
           },
@@ -613,7 +613,7 @@ public void recordHit() { requestCount.increment(); }`
             codeTitle: `VirtualThreadsServer.java`,
             code: `try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
   List<Future<String>> results = urls.stream()
-      .map(url -> executor.submit(() -> httpClient.get(url))) // Blocking call unmounts cleanly
+      .map(url => executor.submit(() -> httpClient.get(url))) // Blocking call unmounts cleanly
       .toList();
 
   for (Future<String> f : results) {
@@ -833,6 +833,13 @@ java -Xms16g -Xmx16g -XX:+UseZGC -XX:+ZGenerational -jar app.jar`
               title: `Triage Workflow: From Symptom to Root Cause`,
               text: `1) Inspect allocation & GC pause trends via jstat -gcutil <pid> 1000 or GC logs. 2) Trigger a heap dump on OOM (-XX:+HeapDumpOnOutOfMemoryError) or live via jcmd <pid> GC.heap_dump heap.hprof. 3) Open in Eclipse MAT / VisualVM and inspect the Dominator Tree & Path to GC Roots.`
             }
+          },
+          {
+            id: `gc-memory-reel`,
+            badge: `Animated Example`,
+            layout: `memory-reel-frame`,
+            question: `Visualize object movement through the Generational Heap`,
+            summary: `Play the lifecycle from Eden allocation through Minor GC, Survivor aging, and promotion into Old Generation.`
           }
         ],
         drill: {
@@ -1644,6 +1651,19 @@ public final class CachingUserRepo implements UserRepo {
         `);
       }
 
+      if (topic.layout === `memory-reel-frame`) {
+        parts.push(`
+          <div class="memory-reel-frame-wrap">
+            <iframe
+              class="memory-reel-frame"
+              src="memory-reel.html"
+              title="Interactive Java generational heap memory animation"
+              loading="eager">
+            </iframe>
+          </div>
+        `);
+      }
+
       return parts.join(``);
     }
 
@@ -2246,7 +2266,7 @@ public final class CachingUserRepo implements UserRepo {
             };
             if (appState.selectedPatternId) {
               activePatternId = appState.selectedPatternId;
-            }
+                       }
           }
         }
       } catch (err) {
